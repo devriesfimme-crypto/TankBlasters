@@ -1,13 +1,23 @@
 class Tank
 {
-    constructor(scene, x, y, skin, controls, bullets)
+    constructor(scene, x, y, skin, controls, bullets, walls)
     {
         this.scene = scene;
         this.controls = controls;
         this.bullets = bullets;
+        this.walls = walls;
         this.sprite = scene.physics.add.sprite(x, y, skin);
         this.sprite.setCollideWorldBounds(true);
+
         this.sprite.setScale(0.035);
+        this.sprite.setOrigin(0.5, 0.63);
+
+        var radius = 17 / this.sprite.scaleX;
+
+        var offsetX = this.sprite.width * 0.5 - radius;
+        var offsetY = this.sprite.height * 0.63 - radius;
+
+        this.sprite.setCircle(radius, offsetX, offsetY);
 
         this.speed = 200;
         this.bullet_speed = 400;
@@ -15,6 +25,7 @@ class Tank
         this.ammo = this.max_ammo;
         this.reload_time = 5000;
         this.rotation_speed = 150;
+        this.alive = true;
     }
 
     move()
@@ -52,32 +63,59 @@ class Tank
     shoot()
     {
         var rotation_tank = this.sprite.rotation;
-        var distance = 25;
+        var distance = 28;
         var x_bullet = this.sprite.x + distance * Math.sin(rotation_tank);
         var y_bullet = this.sprite.y - distance * Math.cos(rotation_tank);
+
+        // Check if a wall blocks the shot
+        var line = new Phaser.Geom.Line(
+            this.sprite.x,
+            this.sprite.y,
+            x_bullet,
+            y_bullet
+        );
+
+        for (var wall of this.walls.getChildren())
+        {
+            if (Phaser.Geom.Intersects.LineToRectangle(line, wall.getBounds()))
+            {
+                return false;
+            }
+        }
+
+        // Create bullet
         var bullet = this.bullets.create(x_bullet, y_bullet, 'bullet');
         var x_velocity_bullet = this.bullet_speed * Math.sin(rotation_tank);
         var y_velocity_bullet = -this.bullet_speed * Math.cos(rotation_tank);
-        bullet.setVelocity(x_velocity_bullet, y_velocity_bullet);
 
+        bullet.setVelocity(x_velocity_bullet, y_velocity_bullet);
         bullet.setCollideWorldBounds(true);
         bullet.setBounce(1, 1);
         bullet.bounce_count = 0;
         bullet.body.onWorldBounds = true;
-    }
 
+        return true;
+    }
     update()
     {
+        if (!this.alive)
+        {
+            return;
+        }
+
         this.move();
+
         if (Phaser.Input.Keyboard.JustDown(this.controls.space) && this.ammo > 0)
         {
-            this.shoot();
-            this.ammo -= 1;
-
-            this.scene.time.delayedCall(this.reload_time, () =>
+            if (this.shoot())
             {
-                this.ammo += 1;
-            });
+                this.ammo -= 1;
+
+                this.scene.time.delayedCall(this.reload_time, () =>
+                {
+                    this.ammo += 1;
+                });
+            }
         }
     }
 

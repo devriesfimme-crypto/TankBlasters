@@ -1,7 +1,13 @@
 var config = {
     type: Phaser.AUTO,
-    width: 1000,
-    height: 600,
+    width: 1600,
+    height: 880,
+
+    scale: {
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH
+    },
+
     physics: {
         default: 'arcade',
         arcade: {
@@ -9,23 +15,16 @@ var config = {
             debug: true
         }
     },
+
     scene: {
-    preload: preload,
-    create: create,
-    update: update
+        preload: preload,
+        create: create,
+        update: update
     }
 };
 
 var player1;
 var player2;
-var controls2;
-controls2 = this.input.keyboard.addKeys({
-    up: 'W',
-    down: 'S',
-    left: 'A',
-    right: 'D',
-    space: 'F'
-});
 var cursors;
 var bullets;
 var walls;
@@ -44,9 +43,20 @@ function create()
 {
     cursors = this.input.keyboard.createCursorKeys();
 
-    bullets = this.physics.add.group();
+    var controls2;
+    controls2 = this.input.keyboard.addKeys({
+        up: 'W',
+        down: 'S',
+        left: 'A',
+        right: 'D',
+        space: 'F'
+    });
 
-    player1 = new Tank(this, 500, 300, 'player1', cursors, bullets);
+    bullets = this.physics.add.group();
+    walls = this.physics.add.staticGroup();
+
+    player1 = new Tank(this, 100, 100, 'player1', cursors, bullets, walls);
+    player2 = new Tank(this, 1500, 780, 'player2', controls2, bullets, walls);
 
     var graphics = this.make.graphics({ x: 0, y: 0, add: false });
 
@@ -75,9 +85,31 @@ function create()
     walls.create(400, 300, 'wall');
     walls.create(700, 300, 'wall');
     this.physics.add.collider(player1.sprite, walls);
+    this.physics.add.collider(player2.sprite, walls);
+    this.physics.add.collider(player1.sprite, player2.sprite);
     this.physics.add.collider(bullets, walls, function(bullet, wall)
     {
         bullet_bounce(bullet);
+    });
+
+    this.physics.add.overlap(bullets, player1.sprite, function(bullet, tank)
+    {
+        console.log("Player 1 hit!");
+    });
+    this.physics.add.overlap(bullets, player2.sprite, function(bullet, tank)
+    {
+        console.log("Player 2 hit!");
+    });
+
+    this.physics.add.overlap(bullets, player1.sprite, function(bullet, tank)
+    {
+        bullet.destroy();
+        player1.die();
+    });
+    this.physics.add.overlap(bullets, player2.sprite, function(bullet, tank)
+    {
+        bullet.destroy();
+        player2.die();
     });
 
 }
@@ -85,6 +117,7 @@ function create()
 function update()
 {
     player1.update();
+    player2.update();
 }
 
 
@@ -97,3 +130,4 @@ function bullet_bounce(bullet) //voorkomt dubbele code
         bullet.destroy();
     }
 }
+
