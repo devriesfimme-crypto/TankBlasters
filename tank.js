@@ -1,9 +1,10 @@
 class Tank
 {
-    constructor(scene, x, y, skin, controls)
+    constructor(scene, x, y, skin, controls, bullets)
     {
         this.scene = scene;
         this.controls = controls;
+        this.bullets = bullets;
         this.sprite = scene.physics.add.sprite(x, y, skin);
         this.sprite.setCollideWorldBounds(true);
         this.sprite.setScale(0.035);
@@ -47,6 +48,39 @@ class Tank
             this.sprite.setVelocity(0, 0);
         }
     }
+
+    shoot()
+    {
+        var rotation_tank = this.sprite.rotation;
+        var distance = 25;
+        var x_bullet = this.sprite.x + distance * Math.sin(rotation_tank);
+        var y_bullet = this.sprite.y - distance * Math.cos(rotation_tank);
+        var bullet = this.bullets.create(x_bullet, y_bullet, 'bullet');
+        var x_velocity_bullet = this.bullet_speed * Math.sin(rotation_tank);
+        var y_velocity_bullet = -this.bullet_speed * Math.cos(rotation_tank);
+        bullet.setVelocity(x_velocity_bullet, y_velocity_bullet);
+
+        bullet.setCollideWorldBounds(true);
+        bullet.setBounce(1, 1);
+        bullet.bounce_count = 0;
+        bullet.body.onWorldBounds = true;
+    }
+
+    update()
+    {
+        this.move();
+        if (Phaser.Input.Keyboard.JustDown(this.controls.space) && this.ammo > 0)
+        {
+            this.shoot();
+            this.ammo -= 1;
+
+            this.scene.time.delayedCall(this.reload_time, () =>
+            {
+                this.ammo += 1;
+            });
+        }
+    }
+
 }
 
 
