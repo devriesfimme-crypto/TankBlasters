@@ -9,7 +9,7 @@ class Tank
         this.sprite = scene.physics.add.sprite(x, y, skin);
         this.sprite.setCollideWorldBounds(true);
 
-        this.sprite.setScale(0.035);
+        this.sprite.setScale(0.05);
         this.sprite.setOrigin(0.5, 0.63);
 
         var radius = 17 / this.sprite.scaleX;
@@ -117,6 +117,12 @@ class Tank
                 });
             }
         }
+    }
+
+    die()
+    {
+        this.alive = false;
+        this.sprite.disableBody(true, true);
     }
 
 }

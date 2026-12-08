@@ -29,6 +29,7 @@ var cursors;
 var bullets;
 var walls;
 var max_bounces = 3;
+var explosion;
 
 var game = new Phaser.Game(config);
 
@@ -65,6 +66,16 @@ function create()
     graphics.generateTexture('bullet', 10, 10);
 
     graphics.destroy();
+    explosion = this.add.particles(0, 0, 'bullet', {
+    speed: { min: 80, max: 200 },
+    angle: { min: 0, max: 360 },
+    scale: { start: 1.2, end: 0 },
+    alpha: { start: 1, end: 0 },
+    lifespan: 700,
+    tint: [0xffcc00, 0xff6600, 0xff9900],
+    emitting: false
+});
+    explosion.setDepth(10);
 
 
     this.physics.world.on('worldbounds', function(body)
@@ -72,7 +83,6 @@ function create()
         var bullet = body.gameObject;
         bullet_bounce(bullet);
     });
-    walls = this.physics.add.staticGroup();
 
     var wall_graphics = this.make.graphics({ x: 0, y: 0, add: false });
 
@@ -94,24 +104,15 @@ function create()
 
     this.physics.add.overlap(bullets, player1.sprite, function(bullet, tank)
     {
-        console.log("Player 1 hit!");
-    });
-    this.physics.add.overlap(bullets, player2.sprite, function(bullet, tank)
-    {
-        console.log("Player 2 hit!");
-    });
-
-    this.physics.add.overlap(bullets, player1.sprite, function(bullet, tank)
-    {
-        bullet.destroy();
+        destroy_bullet(bullet);
         player1.die();
     });
+
     this.physics.add.overlap(bullets, player2.sprite, function(bullet, tank)
     {
-        bullet.destroy();
+        destroy_bullet(bullet);
         player2.die();
     });
-
 }
 
 function update()
@@ -121,13 +122,29 @@ function update()
 }
 
 
-function bullet_bounce(bullet) //voorkomt dubbele code
+function bullet_bounce(bullet)
 {
     bullet.bounce_count += 1;
 
     if (bullet.bounce_count > max_bounces)
     {
-        bullet.destroy();
+        destroy_bullet(bullet);
     }
 }
 
+function destroy_bullet(bullet)
+{
+    if (!bullet.active)
+    {
+        return;
+    }
+
+    explosion.explode(15, bullet.x, bullet.y);
+
+    bullet.disableBody(true, true);
+
+    bullet.scene.time.delayedCall(0, () =>
+    {
+        bullet.destroy();
+    });
+}
