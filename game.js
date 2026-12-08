@@ -12,7 +12,7 @@ var config = {
         default: 'arcade',
         arcade: {
             gravity: { y: 0 },
-            debug: true
+            debug: false
         }
     },
 
@@ -54,6 +54,7 @@ function create()
     });
 
     bullets = this.physics.add.group();
+    this.physics.add.overlap(bullets, bullets, bulletCollision, null, this);
     walls = this.physics.add.staticGroup();
 
     player1 = new Tank(this, 100, 100, 'player1', cursors, bullets, walls);
@@ -87,13 +88,16 @@ function create()
     var wall_graphics = this.make.graphics({ x: 0, y: 0, add: false });
 
     wall_graphics.fillStyle(0x777777);
-    wall_graphics.fillRect(0, 0, 40, 40);
-    wall_graphics.generateTexture('wall', 40, 40);
+    wall_graphics.fillRect(0, 0, 10, 10);
+    wall_graphics.generateTexture('wall', 10, 10);
 
     wall_graphics.destroy();
+
     walls.create(300, 300, 'wall');
     walls.create(400, 300, 'wall');
     walls.create(700, 300, 'wall');
+
+
     this.physics.add.collider(player1.sprite, walls);
     this.physics.add.collider(player2.sprite, walls);
     this.physics.add.collider(player1.sprite, player2.sprite);
@@ -147,4 +151,13 @@ function destroy_bullet(bullet)
     {
         bullet.destroy();
     });
+}
+
+function bulletCollision(bullet1, bullet2)
+{
+    destroy_bullet(bullet1);
+    destroy_bullet(bullet2);
+
+    bullet1.destroy();
+    bullet2.destroy();
 }
