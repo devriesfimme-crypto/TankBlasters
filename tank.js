@@ -85,6 +85,7 @@ class Tank
 
         // Create bullet
         var bullet = this.bullets.create(x_bullet, y_bullet, 'bullet');
+        bullet.owner = this;
         var x_velocity_bullet = this.bullet_speed * Math.sin(rotation_tank);
         var y_velocity_bullet = -this.bullet_speed * Math.cos(rotation_tank);
 

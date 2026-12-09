@@ -30,6 +30,10 @@ var bullets;
 var walls;
 var max_bounces = 3;
 var explosion;
+var score1 = 0;
+var score2 = 0;
+var roundOver = false;
+const WINNING_SCORE = 5;
 
 var game = new Phaser.Game(config);
 
@@ -117,17 +121,41 @@ function create()
         bullet_bounce(bullet);
     });
 
-    this.physics.add.overlap(bullets, player1.sprite, function(bullet, tank)
+this.physics.add.overlap(player1.sprite, bullets, function(tank, bullet)
+{
+    if (bullet.owner === player1 || roundOver || !bullet.active)
     {
-        destroy_bullet(bullet);
-        player1.die();
-    });
+        return;
+    }
 
-    this.physics.add.overlap(bullets, player2.sprite, function(bullet, tank)
+    destroy_bullet(bullet);
+    player1.die();
+    end_round(2);
+});
+
+this.physics.add.overlap(player2.sprite, bullets, function(tank, bullet)
+{
+    if (bullet.owner === player2 || roundOver || !bullet.active)
     {
-        destroy_bullet(bullet);
-        player2.die();
-    });
+        return;
+    }
+
+    destroy_bullet(bullet);
+    player2.die();
+    end_round(1);
+});
+
+    // this.physics.add.overlap(bullets, player1.sprite, function(bullet, tank)
+    // {
+    //     destroy_bullet(bullet);
+    //     player1.die();
+    // });
+
+    // this.physics.add.overlap(bullets, player2.sprite, function(bullet, tank)
+    // {
+    //     destroy_bullet(bullet);
+    //     player2.die();
+    // });
 }
 
 function update()
@@ -168,7 +196,24 @@ function bulletCollision(bullet1, bullet2)
 {
     destroy_bullet(bullet1);
     destroy_bullet(bullet2);
+}
 
-    bullet1.destroy();
-    bullet2.destroy();
+function end_round(winner)
+{
+    if (roundOver)
+    {
+        return;
+    }
+
+    roundOver = true;
+
+    if (winner === 2)
+    {
+        score2 += 1;
+    }
+    else
+    {
+        score1 += 1;
+    }
+    console.log("Score:", score1, "-", score2);
 }
