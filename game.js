@@ -88,14 +88,25 @@ function create()
     var wall_graphics = this.make.graphics({ x: 0, y: 0, add: false });
 
     wall_graphics.fillStyle(0x777777);
-    wall_graphics.fillRect(0, 0, 10, 10);
-    wall_graphics.generateTexture('wall', 10, 10);
+    wall_graphics.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
+    wall_graphics.generateTexture('wall', TILE_SIZE, TILE_SIZE);
 
     wall_graphics.destroy();
 
-    walls.create(300, 300, 'wall');
-    walls.create(400, 300, 'wall');
-    walls.create(700, 300, 'wall');
+    
+    for (let i=0; i<map1.length; i++)
+    {
+        for (let j=0; j<map1[i].length; j++)
+        {
+            if (map1[i][j] === 1)
+            {
+                let x = TILE_SIZE * j + TILE_SIZE / 2;
+                let y = TILE_SIZE * i + TILE_SIZE / 2;
+                walls.create(x, y, 'wall');
+            }
+        }
+    }
+
 
 
     this.physics.add.collider(player1.sprite, walls);
