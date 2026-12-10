@@ -46,6 +46,7 @@ function preload()
 
 function create()
 {
+    roundOver = false;
     cursors = this.input.keyboard.createCursorKeys();
 
     var controls2;
@@ -130,8 +131,9 @@ this.physics.add.overlap(player1.sprite, bullets, function(tank, bullet)
 
     destroy_bullet(bullet);
     player1.die();
-    end_round(2);
-});
+    end_round(2, this);
+
+}, null, this);
 
 this.physics.add.overlap(player2.sprite, bullets, function(tank, bullet)
 {
@@ -142,8 +144,9 @@ this.physics.add.overlap(player2.sprite, bullets, function(tank, bullet)
 
     destroy_bullet(bullet);
     player2.die();
-    end_round(1);
-});
+    end_round(1, this);
+
+}, null, this);
 
     // this.physics.add.overlap(bullets, player1.sprite, function(bullet, tank)
     // {
@@ -160,6 +163,10 @@ this.physics.add.overlap(player2.sprite, bullets, function(tank, bullet)
 
 function update()
 {
+    if (roundOver)
+    {
+        return;
+    }
     player1.update();
     player2.update();
 }
@@ -198,7 +205,7 @@ function bulletCollision(bullet1, bullet2)
     destroy_bullet(bullet2);
 }
 
-function end_round(winner)
+function end_round(winner, scene)
 {
     if (roundOver)
     {
@@ -216,4 +223,10 @@ function end_round(winner)
         score1 += 1;
     }
     console.log("Score:", score1, "-", score2);
+
+    scene.time.delayedCall(2000, () =>
+    {
+        scene.scene.restart();
+    });
+
 }
