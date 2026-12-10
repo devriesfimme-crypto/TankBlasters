@@ -34,6 +34,7 @@ var score1 = 0;
 var score2 = 0;
 var roundOver = false;
 const WINNING_SCORE = 5;
+var scoreText;
 
 var game = new Phaser.Game(config);
 
@@ -147,18 +148,11 @@ this.physics.add.overlap(player2.sprite, bullets, function(tank, bullet)
     end_round(1, this);
 
 }, null, this);
+scoreText = this.add.text(800, 30, score1 + " - " + score2, {
+    fontSize: '32px',
+    color: '#ffffff'
+}).setOrigin(0.5).setDepth(20);
 
-    // this.physics.add.overlap(bullets, player1.sprite, function(bullet, tank)
-    // {
-    //     destroy_bullet(bullet);
-    //     player1.die();
-    // });
-
-    // this.physics.add.overlap(bullets, player2.sprite, function(bullet, tank)
-    // {
-    //     destroy_bullet(bullet);
-    //     player2.die();
-    // });
 }
 
 function update()
@@ -222,8 +216,28 @@ function end_round(winner, scene)
     {
         score1 += 1;
     }
+    scoreText.setText(score1 + " - " + score2);
     console.log("Score:", score1, "-", score2);
 
+    if (score1 >= WINNING_SCORE || score2 >= WINNING_SCORE)
+    {
+        scene.add.text(800, 440, "Player " + winner + " has won!", {
+            fontSize: '64px',
+            color: '#ffffff'
+        }).setOrigin(0.5).setDepth(20);
+        scene.add.text(800, 540, "Play again", {
+        fontSize: '32px',
+        color: '#ffffff'
+    }).setOrigin(0.5).setDepth(20)
+    .setInteractive({ useHandCursor: true })
+    .on('pointerdown', () =>
+    {
+        score1 = 0;
+        score2 = 0;
+        scene.scene.restart();
+    });
+        return;
+    }
     scene.time.delayedCall(2000, () =>
     {
         scene.scene.restart();
