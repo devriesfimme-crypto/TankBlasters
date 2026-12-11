@@ -100,15 +100,23 @@ function create()
     wall_graphics.destroy();
 
     
-    for (let i=0; i<map1.length; i++)
+    for (let i = 0; i < map1.length; i++)
     {
-        for (let j=0; j<map1[i].length; j++)
+        for (let j = 0; j < map1[i].length; j++)
         {
-            if (map1[i][j] === 1)
+            if (map1[i][j] === 1 || map1[i][j] === 2)
             {
                 let x = TILE_SIZE * j + TILE_SIZE / 2;
                 let y = TILE_SIZE * i + TILE_SIZE / 2;
-                walls.create(x, y, 'wall');
+
+                let wall = walls.create(x, y, 'wall');
+
+                wall.destructible = (map1[i][j] === 2);
+
+                if (wall.destructible)
+                {
+                    wall.setTint(0xffa65b);
+                }
             }
         }
     }
@@ -120,7 +128,20 @@ function create()
     this.physics.add.collider(player1.sprite, player2.sprite);
     this.physics.add.collider(bullets, walls, function(bullet, wall)
     {
-        bullet_bounce(bullet);
+        if (!bullet.active || !wall.active)
+        {
+            return;
+        }
+
+        if (wall.destructible)
+        {
+            destroy_wall(wall);
+            destroy_bullet(bullet);
+        }
+        else
+        {
+            bullet_bounce(bullet);
+        }
     });
 
 this.physics.add.overlap(player1.sprite, bullets, function(tank, bullet)
@@ -190,6 +211,23 @@ function destroy_bullet(bullet)
     bullet.scene.time.delayedCall(0, () =>
     {
         bullet.destroy();
+    });
+}
+
+function destroy_wall(wall)
+{
+    if (!wall.active)
+    {
+        return;
+    }
+
+    explosion.explode(15, wall.x, wall.y);
+
+    wall.disableBody(true, true);
+
+    wall.scene.time.delayedCall(0, () =>
+    {
+        wall.destroy();
     });
 }
 
