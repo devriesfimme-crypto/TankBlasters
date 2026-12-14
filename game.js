@@ -35,6 +35,7 @@ var score2 = 0;
 var roundOver = false;
 const WINNING_SCORE = 5;
 var scoreText;
+var water;
 
 var game = new Phaser.Game(config);
 
@@ -45,6 +46,19 @@ function preload()
     this.load.image('sand', 'assets/terrain/sand.png');
     this.load.image('wall', 'assets/walls/solid.png');
     this.load.image('destructible_wall', 'assets/walls/destructible.png');
+    this.load.image('water', 'assets/terrain/water.png');
+
+    this.load.image('water_shallow', 'assets/terrain/water_shallow.png');
+    this.load.image('shore_top', 'assets/terrain/shore_top.png');
+    this.load.image('shore_bottom', 'assets/terrain/shore_bottom.png');
+    this.load.image('shore_left', 'assets/terrain/shore_left.png');
+    this.load.image('shore_right', 'assets/terrain/shore_right.png');
+    this.load.image('shore_tl', 'assets/terrain/shore_tl.png');
+    this.load.image('shore_tr', 'assets/terrain/shore_tr.png');
+    this.load.image('shore_bl', 'assets/terrain/shore_bl.png');
+    this.load.image('shore_br', 'assets/terrain/shore_br.png');
+
+    this.load.image('bridge', 'assets/terrain/bridge.png');
 }
 
 
@@ -68,6 +82,7 @@ function create()
     bullets = this.physics.add.group();
     this.physics.add.overlap(bullets, bullets, bulletCollision, null, this);
     walls = this.physics.add.staticGroup();
+    water = this.physics.add.staticGroup();
 
     player1 = new Tank(this, 100, 100, 'player1', cursors, bullets, walls);
     player2 = new Tank(this, 1500, 780, 'player2', controls2, bullets, walls);
@@ -104,11 +119,10 @@ function create()
     {
         for (let j = 0; j < map1[i].length; j++)
         {
+            let x = TILE_SIZE * j + TILE_SIZE / 2;
+            let y = TILE_SIZE * i + TILE_SIZE / 2;
             if (map1[i][j] === 1 || map1[i][j] === 2)
             {
-                let x = TILE_SIZE * j + TILE_SIZE / 2;
-                let y = TILE_SIZE * i + TILE_SIZE / 2;
-
                 let texture = 'wall';
 
                 if (map1[i][j] === 2)
@@ -121,6 +135,23 @@ function create()
                 wall.refreshBody();
                 wall.destructible = (map1[i][j] === 2);
             }
+
+            else if (map1[i][j] === 3)
+            {
+                let texture = get_water_texture(i, j);
+
+                let waterTile = water.create(x, y, texture);
+
+                waterTile.setDisplaySize(TILE_SIZE, TILE_SIZE);
+                waterTile.refreshBody();
+            }
+
+            else if (map1[i][j] === 4)
+            {
+                this.add.image(x, y, 'bridge')
+                    .setDisplaySize(TILE_SIZE, TILE_SIZE)
+                    .setDepth(-0.5);
+            }
         }
     }
 
@@ -129,6 +160,8 @@ function create()
     this.physics.add.collider(player1.sprite, walls);
     this.physics.add.collider(player2.sprite, walls);
     this.physics.add.collider(player1.sprite, player2.sprite);
+    this.physics.add.collider(player1.sprite, water);
+    this.physics.add.collider(player2.sprite, water);
     this.physics.add.collider(bullets, walls, function(bullet, wall)
     {
         if (!bullet.active || !wall.active)
@@ -187,6 +220,60 @@ function update()
     }
     player1.update();
     player2.update();
+}
+
+function is_water(i, j)
+{
+    return map1[i]?.[j] === 3 || map1[i]?.[j] === 4;
+}
+
+function get_water_texture(i, j)
+{
+    let top = !is_water(i - 1, j);
+    let bottom = !is_water(i + 1, j);
+    let left = !is_water(i, j - 1);
+    let right = !is_water(i, j + 1);
+
+    if ((top && bottom) || (left && right))
+    {
+        return 'water_shallow';
+    }
+
+    if (top && left)
+    {
+        return 'shore_tl';
+    }
+    if (top && right)
+    {
+        return 'shore_tr';
+    }
+    if (bottom && left)
+    {
+        return 'shore_bl';
+    }
+    if (bottom && right)
+    {
+        return 'shore_br';
+    }
+
+    if (top)
+    {
+        return 'shore_top';
+    }
+    if (bottom)
+    {
+        return 'shore_bottom';
+    }
+    if (left)
+    {
+        return 'shore_left';
+    }
+    if (right)
+    {
+        return 'shore_right';
+    }
+
+    return 'water';
 }
 
 
