@@ -26,6 +26,8 @@ class Tank
         this.reload_time = 5000;
         this.rotation_speed = 150;
         this.alive = true;
+        this.ammo_graphics = scene.add.graphics();
+        this.ammo_graphics.setDepth(15);
     }
 
     move()
@@ -118,26 +120,51 @@ class Tank
                 });
             }
         }
+        this.draw_ammo();
     }
 
     die()
     {
         this.alive = false;
         this.sprite.disableBody(true, true);
+        this.ammo_graphics.clear();
+    }
+
+    draw_ammo()
+    {
+        this.ammo_graphics.clear();
+
+        if (!this.alive)
+        {
+            return;
+        }
+
+        var x = this.sprite.x - 25;
+        var y = this.sprite.y - 40;
+
+        // Dark background
+        this.ammo_graphics.fillStyle(0x222222, 0.9);
+        this.ammo_graphics.fillRoundedRect(x - 4, y - 4, 58, 16, 3);
+
+        // Ammo indicators
+        for (let i = 0; i < this.max_ammo; i++)
+        {
+            if (i < this.ammo)
+            {
+                this.ammo_graphics.fillStyle(0xffcc00);
+            }
+            else
+            {
+                this.ammo_graphics.fillStyle(0x666666);
+            }
+
+            this.ammo_graphics.fillRect(x + i * 13, y, 11, 8);
+        }
     }
 
 }
 
 
-// if (Phaser.Input.Keyboard.JustDown(cursors.space) && ammo > 0)
-//     {
-//         shoot();
-//         ammo -= 1;
-//         this.time.delayedCall(reload_time, function()
-//         {
-//             ammo += 1;
-//         }
-//     });
 
 
 
