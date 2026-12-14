@@ -59,6 +59,10 @@ function preload()
     this.load.image('shore_br', 'assets/terrain/shore_br.png');
 
     this.load.image('bridge', 'assets/terrain/bridge.png');
+
+    this.load.image('palm', 'assets/decorations/palm.png');
+    this.load.image('cactus', 'assets/decorations/cactus.png');
+    this.load.image('bush', 'assets/decorations/bush.png');
 }
 
 
@@ -209,6 +213,17 @@ scoreText = this.add.text(800, 30, score1 + " - " + score2, {
     fontSize: '32px',
     color: '#ffffff'
 }).setOrigin(0.5).setDepth(20);
+for (let item of decorations)
+{
+    let decoration = this.add.image(
+        item.x,
+        item.y,
+        item.texture
+    );
+
+    decoration.setScale(item.height / decoration.height);
+    decoration.setDepth(-0.25);
+}
 
 }
 

@@ -72,3 +72,17 @@ const map1 = [
             }
         }
     }
+
+
+    const decorations = [
+    { x: 1300, y: 550, texture: 'palm', height: 80 },
+    { x: 1350, y: 530, texture: 'palm', height: 65 },
+    { x: 1490, y: 690, texture: 'palm', height: 90 },
+
+    { x: 400, y: 460, texture: 'cactus', height: 55 },
+    { x: 720, y: 120, texture: 'cactus', height: 50 },
+    { x: 1180, y: 120, texture: 'cactus', height: 55 },
+
+    { x: 1100, y: 480, texture: 'bush', height: 18 },
+    { x: 300, y: 90, texture: 'bush', height: 18 }
+];
