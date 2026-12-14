@@ -42,11 +42,17 @@ function preload()
 {
     this.load.image('player1', 'assets/player1.png');
     this.load.image('player2', 'assets/player2.png');
+    this.load.image('sand', 'assets/terrain/sand.png');
+    this.load.image('wall', 'assets/walls/solid.png');
+    this.load.image('destructible_wall', 'assets/walls/destructible.png');
 }
 
 
 function create()
 {
+    this.add.tileSprite(0, 0, 1600, 880, 'sand')
+    .setOrigin(0)
+    .setDepth(-1);
     roundOver = false;
     cursors = this.input.keyboard.createCursorKeys();
 
@@ -91,13 +97,7 @@ function create()
         bullet_bounce(bullet);
     });
 
-    var wall_graphics = this.make.graphics({ x: 0, y: 0, add: false });
-
-    wall_graphics.fillStyle(0x777777);
-    wall_graphics.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
-    wall_graphics.generateTexture('wall', TILE_SIZE, TILE_SIZE);
-
-    wall_graphics.destroy();
+    
 
     
     for (let i = 0; i < map1.length; i++)
@@ -109,14 +109,17 @@ function create()
                 let x = TILE_SIZE * j + TILE_SIZE / 2;
                 let y = TILE_SIZE * i + TILE_SIZE / 2;
 
-                let wall = walls.create(x, y, 'wall');
+                let texture = 'wall';
 
-                wall.destructible = (map1[i][j] === 2);
-
-                if (wall.destructible)
+                if (map1[i][j] === 2)
                 {
-                    wall.setTint(0xffa65b);
+                    texture = 'destructible_wall';
                 }
+                let wall = walls.create(x, y, texture);
+
+                wall.setDisplaySize(TILE_SIZE, TILE_SIZE);
+                wall.refreshBody();
+                wall.destructible = (map1[i][j] === 2);
             }
         }
     }
