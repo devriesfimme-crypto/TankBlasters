@@ -63,6 +63,8 @@ function preload()
     this.load.image('palm', 'assets/decorations/palm.png');
     this.load.image('cactus', 'assets/decorations/cactus.png');
     this.load.image('bush', 'assets/decorations/bush.png');
+
+    this.load.image('speed', 'assets/powerups/echtespeed.png');
 }
 
 
@@ -224,7 +226,41 @@ for (let item of decorations)
     decoration.setScale(item.height / decoration.height);
     decoration.setDepth(-0.25);
 }
+let speedPowerup = this.add.image(800, 380, 'speed');
 
+speedPowerup.setDisplaySize(120, 90);
+speedPowerup.setDepth(1);
+
+this.physics.add.existing(speedPowerup, true);
+
+speedPowerup.setDepth(1);
+
+this.physics.add.existing(speedPowerup, true);
+
+this.physics.add.overlap(player1.sprite, speedPowerup, () =>
+{
+    collect_speed_boost(player1, speedPowerup);
+});
+
+this.physics.add.overlap(player2.sprite, speedPowerup, () =>
+{
+    collect_speed_boost(player2, speedPowerup);
+});
+
+}
+
+function collect_speed_boost(player, powerup)
+{
+    if (!powerup.active || roundOver)
+    {
+        return;
+    }
+
+    powerup.body.enable = false;
+    powerup.setActive(false);
+    powerup.setVisible(false);
+
+    player.speed_boost();
 }
 
 function update()

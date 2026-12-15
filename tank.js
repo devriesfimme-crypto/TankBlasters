@@ -99,6 +99,17 @@ class Tank
 
         return true;
     }
+
+    speed_boost()
+    {
+        this.speed = 500;
+
+        this.scene.time.delayedCall(8000, () =>
+        {
+            this.speed = 200;
+        });
+    }
+
     update()
     {
         if (!this.alive)
