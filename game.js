@@ -93,13 +93,39 @@ function create()
     player1 = new Tank(this, 100, 100, 'player1', cursors, bullets, walls);
     player2 = new Tank(this, 1500, 780, 'player2', controls2, bullets, walls);
 
-    var graphics = this.make.graphics({ x: 0, y: 0, add: false });
+    if (!this.textures.exists('bullet'))
+{
+    var graphics = this.make.graphics({
+        x: 0,
+        y: 0,
+        add: false
+    });
 
     graphics.fillStyle(0xffcc00);
     graphics.fillCircle(5, 5, 5);
     graphics.generateTexture('bullet', 10, 10);
 
     graphics.destroy();
+}
+
+    if (!this.textures.exists('big_bullet'))
+    {
+        var bigGraphics = this.make.graphics({
+            x: 0,
+            y: 0,
+            add: false
+        });
+
+        bigGraphics.fillStyle(0xff6600);
+        bigGraphics.fillCircle(13, 13, 13);
+
+        bigGraphics.fillStyle(0xffcc00);
+        bigGraphics.fillCircle(13, 13, 9);
+
+        bigGraphics.generateTexture('big_bullet', 26, 26);
+
+        bigGraphics.destroy();
+    }
     explosion = this.add.particles(0, 0, 'bullet', {
     speed: { min: 80, max: 200 },
     angle: { min: 0, max: 360 },
@@ -169,48 +195,44 @@ function create()
     this.physics.add.collider(player1.sprite, water);
     this.physics.add.collider(player2.sprite, water);
     this.physics.add.collider(bullets, walls, function(bullet, wall)
+{
+    if (!bullet.active || !wall.active)
     {
-        if (!bullet.active || !wall.active)
-        {
-            return;
-        }
+        return;
+    }
 
-        if (wall.destructible)
+    if (wall.destructible)
+    {
+        if (bullet.big_shot)
         {
-            destroy_wall(wall);
-            destroy_bullet(bullet);
+            destroy_nearby_walls(wall.x, wall.y);
         }
         else
         {
-            bullet_bounce(bullet);
+            destroy_wall(wall);
         }
-    });
 
-this.physics.add.overlap(player1.sprite, bullets, function(tank, bullet)
-{
-    if (bullet.owner === player1 || roundOver || !bullet.active)
-    {
-        return;
+        destroy_bullet(bullet);
     }
-
-    destroy_bullet(bullet);
-    player1.die();
-    end_round(2, this);
-
-}, null, this);
-
-this.physics.add.overlap(player2.sprite, bullets, function(tank, bullet)
-{
-    if (bullet.owner === player2 || roundOver || !bullet.active)
+    else
     {
-        return;
+        bullet_bounce(bullet);
     }
+});
 
-    destroy_bullet(bullet);
-    player2.die();
-    end_round(1, this);
+this.physics.add.overlap(
+    player1.sprite, bullets, (tank, bullet) =>
+    {
+        hit_tank(player1, bullet, 2, this);
+    }
+);
 
-}, null, this);
+this.physics.add.overlap(
+    player2.sprite, bullets, (tank, bullet) =>
+    {
+        hit_tank(player2, bullet, 1, this);
+    }
+);
 scoreText = this.add.text(800, 30, score1 + " - " + score2, {
     fontSize: '32px',
     color: '#ffffff'
@@ -226,42 +248,48 @@ for (let item of decorations)
     decoration.setScale(item.height / decoration.height);
     decoration.setDepth(-0.25);
 }
-let speedPowerup = this.add.image(800, 380, 'speed');
-
-speedPowerup.setDisplaySize(120, 90);
-speedPowerup.setDepth(1);
-
-this.physics.add.existing(speedPowerup, true);
-
-speedPowerup.setDepth(1);
-
-this.physics.add.existing(speedPowerup, true);
-
-this.physics.add.overlap(player1.sprite, speedPowerup, () =>
-{
-    collect_speed_boost(player1, speedPowerup);
-});
-
-this.physics.add.overlap(player2.sprite, speedPowerup, () =>
-{
-    collect_speed_boost(player2, speedPowerup);
-});
-
+new PowerUpSystem(this, [player1, player2], map1, TILE_SIZE);
 }
 
-function collect_speed_boost(player, powerup)
+function destroy_nearby_walls(x, y)
 {
-    if (!powerup.active || roundOver)
+    const radius = 45;
+
+    for (let wall of walls.getChildren())
+    {
+        let distance = Math.hypot(
+            wall.x - x,
+            wall.y - y
+        );
+
+        if (wall.active && wall.destructible &&
+            distance <= radius)
+        {
+            destroy_wall(wall);
+        }
+    }
+}
+
+function hit_tank(player, bullet, winner, scene)
+{
+    if (roundOver || !player.alive ||
+        !bullet.active || bullet.owner === player)
     {
         return;
     }
 
-    powerup.body.enable = false;
-    powerup.setActive(false);
-    powerup.setVisible(false);
+    destroy_bullet(bullet);
 
-    player.speed_boost();
+    if (player.shield)
+    {
+        player.shield = false;
+        return;
+    }
+
+    player.die();
+    end_round(winner, scene);
 }
+
 
 function update()
 {
