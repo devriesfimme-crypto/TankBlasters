@@ -16,11 +16,15 @@ var config = {
         }
     },
 
-    scene: {
+    scene: [
+    MenuScene,
+    {
+        key: 'GameScene',
         preload: preload,
         create: create,
         update: update
     }
+]
 };
 
 var player1;
