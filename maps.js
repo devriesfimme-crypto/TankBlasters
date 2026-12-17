@@ -1,5 +1,14 @@
-// TankBlasters - arena based on the hand-drawn sketch.
-// 0 = empty, 1 = solid wall. 44 rows, 80 columns, 20 px per tile.
+// TankBlasters,  arena based on my hand-drawn sketch.
+// The map array was generated with ChatGPT based on this sketch.
+
+// Tile types:
+// 0 = empty space
+// 1 = solid wall
+// 2 = destructible wall
+// 3 = water
+// 4 = bridge
+
+// Each tile is 20 by 20 pixels.
 const TILE_SIZE = 20;
 const map1 = [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],

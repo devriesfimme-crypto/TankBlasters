@@ -1,3 +1,4 @@
+// Separate scene for the main menu, map selection and instructions.
 class MenuScene extends Phaser.Scene
 {
     constructor()
@@ -5,6 +6,7 @@ class MenuScene extends Phaser.Scene
         super('MenuScene');
     }
 
+    // Load the images used in the menu.
     preload()
     {
         this.load.image('menu_sand', 'assets/terrain/sand.png');
@@ -44,6 +46,7 @@ class MenuScene extends Phaser.Scene
             letterSpacing: 8
         }).setOrigin(0.5);
 
+        // Decide which menu page to display.
         if (data.page === 'instructions')
         {
             this.show_instructions();
@@ -54,6 +57,7 @@ class MenuScene extends Phaser.Scene
         }
         else
         {
+            // Reset both scores before starting a new game.
             this.create_button(800, 365, 'PLAY', () =>
             {
                 score1 = 0;
@@ -61,6 +65,7 @@ class MenuScene extends Phaser.Scene
                 this.scene.start('GameScene');
             });
 
+            // Restart the menu scene with a different page.
             this.create_button(800, 490, 'SELECT MAP', () =>
             {
                 this.scene.restart({ page: 'maps' });
@@ -74,6 +79,7 @@ class MenuScene extends Phaser.Scene
 
     }
 
+    // Reusable function for creating interactive menu buttons.
     create_button(x, y, label, action)
     {
         let button = this.add.rectangle(
@@ -90,21 +96,25 @@ class MenuScene extends Phaser.Scene
 
         button.setInteractive({ useHandCursor: true });
 
+        // Change the colors when the mouse hovers over the button.
         button.on('pointerover', () =>
         {
             button.setFillStyle(0xdbbe72);
             text.setColor('#222222');
         });
 
+        // Restore the original colors when the mouse leaves.
         button.on('pointerout', () =>
         {
             button.setFillStyle(0x354333);
             text.setColor('#ffffff');
         });
 
+        // Execute the given action when the button is clicked.
         button.on('pointerdown', action);
     }
 
+    // Display the controls and objective of the game.
     show_instructions()
     {
         this.add.text(530, 420,
@@ -129,12 +139,14 @@ class MenuScene extends Phaser.Scene
                 color: '#ffffff'
             }).setOrigin(0.5);
 
+        // Return to the main menu.
         this.create_button(800, 700, 'BACK', () =>
         {
             this.scene.restart({});
         });
     }
 
+    // Display the available maps. Currently only Desert is available.
     show_maps()
     {
         this.create_button(800, 400, 'DESERT', () =>
@@ -144,6 +156,7 @@ class MenuScene extends Phaser.Scene
             this.scene.start('GameScene');
         });
 
+        // Return to the main menu.
         this.create_button(800, 650, 'BACK', () =>
         {
             this.scene.restart({});

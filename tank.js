@@ -6,12 +6,15 @@ class Tank
         this.controls = controls;
         this.bullets = bullets;
         this.walls = walls;
+        // Create the tank and prevent it from leaving the arena.
         this.sprite = scene.physics.add.sprite(x, y, skin);
         this.sprite.setCollideWorldBounds(true);
 
         this.sprite.setScale(0.05);
         this.sprite.setOrigin(0.5, 0.63);
 
+        // Create a circular hitbox
+        // Divide by the scale because Phaser uses the original image size.
         var radius = 17 / this.sprite.scaleX;
 
         var offsetX = this.sprite.width * 0.5 - radius;
@@ -19,6 +22,7 @@ class Tank
 
         this.sprite.setCircle(radius, offsetX, offsetY);
 
+        // Default tank properties.
         this.speed = 200;
         this.bullet_speed = 400;
         this.max_ammo = 4;
@@ -42,12 +46,12 @@ class Tank
     move()
     {
         let direction = 1;
-
+        // Reverse both movement and rotation when tank is sabotaged.
         if (this.scene.time.now < this.reverse_until)
         {
             direction = -1;
         }
-
+        //rotate with input
         if (this.controls.left.isDown)
         {
             this.sprite.setAngularVelocity(
@@ -66,10 +70,12 @@ class Tank
         }
 
         var rotation = this.sprite.rotation;
+        // Calculate horizontal and vertical velocity using the tank's rotation.
 
+        // The y-component is negative because the screen's y-axis points downwards.
         var x_velocity = this.speed * Math.sin(rotation) * direction;
         var y_velocity = -this.speed * Math.cos(rotation) * direction;
-
+        // Move forwards or backwards in the direction the tank is facing.
         if (this.controls.up.isDown)
         {
             this.sprite.setVelocity(x_velocity, y_velocity);
@@ -88,15 +94,17 @@ class Tank
     shoot(large = false)
     {
         var rotation_tank = this.sprite.rotation;
-
+        // Large bullets need more distance from the tank 
         var distance = large ? 38 : 28;
+        // Calculate the bullet's starting position in front of the tank.
 
         var x_bullet = this.sprite.x +
             distance * Math.sin(rotation_tank);
 
         var y_bullet = this.sprite.y -
             distance * Math.cos(rotation_tank);
-
+        // Create a line between the tank and the bullet's starting position.
+        // This is used to prevent bullets from spawning through walls.
         var line = new Phaser.Geom.Line(
             this.sprite.x,
             this.sprite.y,
@@ -106,6 +114,7 @@ class Tank
 
         for (let wall of this.walls.getChildren())
         {
+            // Ignore walls that have already been destroyed.
             if (!wall.active)
             {
                 continue;
@@ -122,13 +131,13 @@ class Tank
                     bounds.height + 26
                 );
             }
-
+            // Cancel the shot if a wall blocks the bullet's starting position.
             if (Phaser.Geom.Intersects.LineToRectangle(line, bounds))
             {
                 return false;
             }
         }
-
+        // Select the texture based on the type of bullet.
         var texture = large ? 'big_bullet' : 'bullet';
 
         var bullet = this.bullets.create(
@@ -136,15 +145,16 @@ class Tank
             y_bullet,
             texture
         );
-
+        // Store the owner to prevent players from hitting themselves.
         bullet.owner = this;
+        // Identify large bullets for the wall collision.
         bullet.big_shot = large;
 
         if (large)
         {
             bullet.setCircle(13);
         }
-
+        // Calculate bullet velocity using the direction of the tank.
         var x_velocity_bullet =
             this.bullet_speed * Math.sin(rotation_tank);
 
@@ -152,22 +162,22 @@ class Tank
             -this.bullet_speed * Math.cos(rotation_tank);
 
         bullet.setVelocity(x_velocity_bullet, y_velocity_bullet);
-
+        // Allow bullets to bounce without losing speed, so scale is 1
         bullet.setCollideWorldBounds(true);
         bullet.setBounce(1, 1);
-
+        // Track the number of bounces
         bullet.bounce_count = 0;
         bullet.body.onWorldBounds = true;
 
         return true;
     }
-
+    // Increase movement speed for eight seconds.
     speed_boost()
     {
         this.speed = 300;
         this.speed_until = this.scene.time.now + 8000;
     }
-
+    // Update the tank's movement, shooting and visual indicators every frame.
     update()
     {
         if (!this.alive)
@@ -176,7 +186,7 @@ class Tank
         }
 
         let now = this.scene.time.now;
-
+        //  the default speed when the speed boost expires.
         if (now >= this.speed_until)
         {
             this.speed = 200;
@@ -188,7 +198,7 @@ class Tank
             this.controls.space
         );
 
-        // Machine gun
+        // Machine gun: holding the shooting key fires a bullet every 160 ms.
         if (now < this.machine_until)
         {
             if (this.controls.space.isDown &&
@@ -209,7 +219,7 @@ class Tank
                 this.ammo -= 1;
 
                 let delay = this.reload_time;
-
+                // Reduce the reload time while the reload power-up is active.
                 if (now < this.reload_until)
                 {
                     delay = 1500;
@@ -224,11 +234,11 @@ class Tank
                 });
             }
         }
-
+        // Draw ammunition first because draw_ammo() clears the graphics.
         this.draw_ammo();
         this.draw_powerups();
     }
-
+    // Activate the effect corresponding to the collected power-up.
     apply_powerup(type)
     {
         let now = this.scene.time.now;
@@ -261,14 +271,14 @@ class Tank
                 break;
         }
     }
-
+    // Disable the tank's physics body and remove its visual indicators.
     die()
     {
         this.alive = false;
         this.sprite.disableBody(true, true);
         this.ammo_graphics.clear();
     }
-
+    // Draw the ammunition indicator and the shield above and around the tank.
     draw_ammo()
     {
         this.ammo_graphics.clear();
@@ -311,11 +321,11 @@ class Tank
             );
         }
     }
-
+    // Display the remaining duration of each active temporary power-up.
     draw_powerups()
     {
         let now = this.scene.time.now;
-
+        // Store the expiration time, total duration and color of each effect.
         let effects = [
             {
                 until: this.speed_until,
@@ -346,7 +356,9 @@ class Tank
         {
             if (now < effect.until)
             {
+                // Only display power-ups that have not expired.
                 let remaining = effect.until - now;
+                // Convert the remaining duration into a fraction between 0 and 1.
                 let fraction = remaining / effect.duration;
 
                 // Background
@@ -360,7 +372,7 @@ class Tank
                 this.ammo_graphics.fillRect(
                     x + 2, y + 2, 54 * fraction, 4
                 );
-
+                // Stack multiple active power-up bars above each other.
                 y -= 11;
             }
         }

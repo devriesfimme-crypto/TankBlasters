@@ -1,7 +1,11 @@
+// General power-up settings.
 const POWERUP_RESPAWN_TIME = 15000;
 const POWERUP_SIZE = 60;
+
+// Set a specific power-up type for testing or use null for random selection.
 const FORCE_POWERUP = null;
 
+// Available power-ups with their own colors and labels.
 const POWERUP_TYPES = [
     { type: 'speed', color: '#ffcc00', label: 'SPEED' },
     { type: 'shield', color: '#68b6ec', label: 'SHIELD' },
@@ -11,6 +15,7 @@ const POWERUP_TYPES = [
     { type: 'machine', color: '#dc6554', label: 'MG' }
 ];
 
+// Handles the spawning, collecting and respawning of all power-ups.
 class PowerUpSystem
 {
     constructor(scene, players, map, tileSize)
@@ -23,6 +28,7 @@ class PowerUpSystem
 
         this.create_textures();
 
+        // Detect when either player drives over a power-up.
         for (let player of players)
         {
             scene.physics.add.overlap(
@@ -35,13 +41,16 @@ class PowerUpSystem
             );
         }
 
+        // Spawn the first power-up of the round.
         this.spawn();
     }
 
+    // Generate images for power-ups that do not have their own image.
     create_textures()
     {
         for (let item of POWERUP_TYPES)
         {
+            // Keep existing textures, such as the hand-drawn speed power-up.
             if (this.scene.textures.exists(item.type))
             {
                 continue;
@@ -53,15 +62,18 @@ class PowerUpSystem
 
             let ctx = texture.getContext();
 
+            // Draw a colored circle.
             ctx.beginPath();
             ctx.arc(64, 64, 59, 0, Math.PI * 2);
             ctx.fillStyle = item.color;
             ctx.fill();
 
+            // Draw the border of the circle.
             ctx.strokeStyle = '#222222';
             ctx.lineWidth = 6;
             ctx.stroke();
 
+            // Place the name of the power-up in the center.
             ctx.font = 'bold 22px Arial';
             ctx.fillStyle = '#222222';
             ctx.textAlign = 'center';
@@ -72,20 +84,24 @@ class PowerUpSystem
         }
     }
 
+    // Find a random free position in the arena.
     get_position()
     {
         let positions = [];
 
+        // Calculate how many surrounding tiles need to be free.
         let margin = Math.ceil(
             (POWERUP_SIZE / this.tileSize - 1) / 2
         );
 
+        // Loop through the map while keeping a margin from the edges.
         for (let i = margin; i < this.map.length - margin; i++)
         {
             for (let j = margin; j < this.map[i].length - margin; j++)
             {
                 let free = true;
 
+                // Check the surrounding tiles for obstacles.
                 for (let di = -margin; di <= margin; di++)
                 {
                     for (let dj = -margin; dj <= margin; dj++)
@@ -99,9 +115,11 @@ class PowerUpSystem
 
                 if (free)
                 {
+                    // Convert the array indices to coordinates in the arena.
                     let x = this.tileSize * j + this.tileSize / 2;
                     let y = this.tileSize * i + this.tileSize / 2;
 
+                    // Avoid spawning a power-up within 100 pixels of a player.
                     let nearPlayer = this.players.some(player =>
                         Math.hypot(
                             player.sprite.x - x,
@@ -117,9 +135,11 @@ class PowerUpSystem
             }
         }
 
+        // Randomly select one of the suitable positions.
         return Phaser.Utils.Array.GetRandom(positions);
     }
 
+    // Spawn a new power-up.
     spawn()
     {
         if (roundOver)
@@ -129,6 +149,7 @@ class PowerUpSystem
 
         let position = this.get_position();
 
+        // Try again after one second if no suitable position was found.
         if (!position)
         {
             this.scene.time.delayedCall(1000, () =>
@@ -139,6 +160,7 @@ class PowerUpSystem
             return;
         }
 
+        // Select a specific power-up for testing or choose a random one.
         let item = POWERUP_TYPES.find(
             p => p.type === FORCE_POWERUP
         ) || Phaser.Utils.Array.GetRandom(POWERUP_TYPES);
@@ -149,15 +171,21 @@ class PowerUpSystem
             item.type
         );
 
+        // Resize the power-up while keeping its original proportions.
         powerup.setScale(POWERUP_SIZE / powerup.height);
+
+        // Update the hitbox after resizing.
         powerup.refreshBody();
         powerup.setDepth(1);
 
+        // Store the type so the correct effect can be applied.
         powerup.type_of_powerup = item.type;
     }
 
+    // Handle a player collecting a power-up.
     collect(player, powerup)
     {
+        // Prevent inactive power-ups from being collected again.
         if (!powerup.active || roundOver || !player.alive)
         {
             return;
@@ -165,6 +193,7 @@ class PowerUpSystem
 
         powerup.disableBody(true, true);
 
+        // Reverse controls affects the opponent instead of the collector.
         if (powerup.type_of_powerup === 'reverse')
         {
             let opponent = this.players.find(
@@ -175,14 +204,17 @@ class PowerUpSystem
         }
         else
         {
+            // All other power-ups affect the player who collects them.
             player.apply_powerup(powerup.type_of_powerup);
         }
 
+        // Remove the collected power-up after the current collision step.
         this.scene.time.delayedCall(0, () =>
         {
             powerup.destroy();
         });
 
+        // Spawn a new power-up after the respawn time.
         this.scene.time.delayedCall(POWERUP_RESPAWN_TIME, () =>
         {
             this.spawn();
