@@ -147,6 +147,7 @@ class PowerUpSystem
             return;
         }
 
+        // let position = this.get_position();
         let position = this.get_position();
 
         // Try again after one second if no suitable position was found.

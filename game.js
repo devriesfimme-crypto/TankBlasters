@@ -107,8 +107,11 @@ function create()
     water = this.physics.add.staticGroup();
 
     // Create both tanks at their starting positions.
-    player1 = new Tank(this, 100, 100, 'player1', cursors, bullets, walls);
-    player2 = new Tank(this, 1500, 780, 'player2', controls2, bullets, walls);
+    player1 = new Tank(this, 830, 390, 'player1', cursors, bullets, walls);
+    player2 = new Tank(this, 1030, 390, 'player2', controls2, bullets, walls);
+
+    player1.sprite.setAngle(90);
+    player2.sprite.setAngle(-90);
 
     // Generate bullet textures only if they do not already exist.
     if (!this.textures.exists('bullet'))

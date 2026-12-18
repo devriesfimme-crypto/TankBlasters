@@ -147,3 +147,10 @@ van externe assetpacks.
 
 Tijdens het ontwikkelen van mijn project heb ik gebruikgemaakt
 van ChatGPT (OpenAI). Ik heb ChatGPT gebruikt voor het uitwerken van code en het leren begrijpen van Phaser en JavaScript. Ook heb ik de map data gecreëerd door een screenshot te sturen van mijn schets en te vragen om een array (die ik kon inlezen met mijn dubbele for loop). Ik heb vooral bij het power-upsysteem en het startmenu gebruikgemaakt van ChatGPT gegenereerde code.
+
+## Screencast
+
+De onderstaande link verwijst naar mijn screencast waar ik de gameplay en
+de belangrijkste functionaliteiten van TankBlasters tentoon stel.
+
+[Bekijk de screencast](https://video.uva.nl/media/t/0_y4g1h1h2)
